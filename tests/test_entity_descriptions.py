@@ -226,6 +226,23 @@ async def test_program(mock_homeconnect_appliance: MockApplianceType) -> None:
     appliance = await mock_homeconnect_appliance(description={})
 
 
+async def test_dish_programs(mock_homeconnect_appliance: MockApplianceType) -> None:
+    """Test dish programs are in a separate select."""
+    appliance = await mock_homeconnect_appliance(
+        description=DeviceDescription(
+            program=[
+                EntityDescription(uid=500, name="Cooking.Oven.Program.HeatingMode.HotAir"),
+                EntityDescription(uid=501, name="Cooking.Oven.Program.Dish.Automatic.Pavlova"),
+            ]
+        )
+    )
+    descriptions = generate_program(appliance)
+    assert {d.key: list(d.mapping) for d in descriptions["program"]} == {
+        "select_program": ["Cooking.Oven.Program.HeatingMode.HotAir"],
+        "select_dish_program": ["Cooking.Oven.Program.Dish.Automatic.Pavlova"],
+    }
+
+
 INTERNAL_LIGHT = DeviceDescription(
     setting=[
         EntityDescription(

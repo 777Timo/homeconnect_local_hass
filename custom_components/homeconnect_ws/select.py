@@ -96,14 +96,18 @@ class HCProgram(HCSelect):
 
     @property
     def options(self) -> list[str] | None:
-        return list(self._programs.values())
+        programs = self._runtime_data.appliance.programs
+        available = [
+            value for key, value in self._programs.items() if programs[key].available is not False
+        ]
+        # Some appliances report all programs as not available while they are off
+        return available or list(self._programs.values())
 
     @property
-    def current_option(self) -> list[str] | None:
-        if self._runtime_data.appliance.selected_program:
-            if self._runtime_data.appliance.selected_program.name in self._programs:
-                return self._programs[self._runtime_data.appliance.selected_program.name]
-            return self._runtime_data.appliance.selected_program.name
+    def current_option(self) -> str | None:
+        if selected_program := self._runtime_data.appliance.selected_program:
+            # None if the program belongs to the other program select
+            return self._programs.get(selected_program.name)
         return None
 
     @error_decorator

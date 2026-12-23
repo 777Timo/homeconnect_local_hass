@@ -185,13 +185,18 @@ def generate_program(appliance: HomeAppliance) -> EntityDescriptions:
                 mapping=sorted_programs,
             )
         ]
+        # Ovens can have hundreds of automatic dish programs, move them to a separate select
+        dishes = {k: v for k, v in sorted_programs.items() if ".Program.Dish." in k}
+        others = {k: v for k, v in sorted_programs.items() if k not in dishes}
         descriptions["program"] = [
             HCSelectEntityDescription(
-                key="select_program",
+                key=key,
                 entity="BSH.Common.Root.SelectedProgram",
                 has_state_translation=False,
-                mapping=sorted_programs,
+                mapping=mapping,
             )
+            for key, mapping in (("select_program", others), ("select_dish_program", dishes))
+            if mapping
         ]
 
     return descriptions

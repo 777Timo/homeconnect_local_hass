@@ -240,3 +240,18 @@ async def test_select_program(
             },
         )
     )
+
+
+async def test_program_options_available(
+    hass: HomeAssistant,
+    mock_appliance: MockAppliance,
+    patch_entity_description: None,
+) -> None:
+    """Test programs which are not available are hidden."""
+    entity_id = "select.fake_brand_homeappliance_selectedprogram"
+    await mock_appliance.programs["Test.Program.Program2"].update({"available": False})
+    await setup_config_entry(hass, CONFIG_ENTRIES[0])
+
+    options = hass.states.get(entity_id).attributes[ATTR_OPTIONS]
+    assert "test_program_program1" in options
+    assert "test_program_program2" not in options
